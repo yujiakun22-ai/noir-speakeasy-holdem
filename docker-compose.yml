@@ -1,0 +1,29 @@
+services:
+  speakeasy-holdem:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${PORT:-3001}:3001"
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      DB_PATH: /app/data/speakeasy.db
+    volumes:
+      - speakeasy_data:/app/data
+    restart: unless-stopped
+
+  coturn:
+    image: coturn/coturn:4.6-alpine
+    profiles:
+      - turn
+    ports:
+      - "3478:3478"
+      - "3478:3478/udp"
+      - "49152-49200:49152-49200/udp"
+    volumes:
+      - ./coturn.conf.example:/etc/coturn/turnserver.conf:ro
+    restart: unless-stopped
+
+volumes:
+  speakeasy_data:

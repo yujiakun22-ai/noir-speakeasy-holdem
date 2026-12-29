@@ -29,25 +29,60 @@
 
 ---
 
-## 规划工程脚手架结构（TypeScript Monorepo）
+## 工程目录结构（TypeScript Monorepo）
 
 ```text
 case-fp-poker/
+├── package.json                # npm Workspaces 根配置（typecheck / test / dev / build）
 ├── pnpm-workspace.yaml
-├── package.json
 ├── tsconfig.base.json
+├── Dockerfile                  # 多阶段生产容器构建模板（通用公开配置）
+├── docker-compose.yml          # 单机应用 + 可选 coturn TURN 容器编排模板
+├── coturn.conf.example         # WebRTC 对称 NAT 穿透 TURN 示例配置
 ├── README.md
 ├── docs/
 │   ├── 01-game-design-and-architecture.md
 │   └── 02-scaffold-and-protocol-spec.md
 ├── packages/
-│   └── shared/                 # 前后端同构包：Zod 协议契约、7选5极速比牌器、多边池与最小加注纯函数
-├── apps/
-│   ├── server/                 # Node.js + Fastify + ws 权威状态机、零信任视图裁剪器、SQLite WAL 账本
-│   └── client/                 # Vite + React + Three.js (R3F) + Zustand + WebRTC HRTF 空间语音客户端
-└── deploy/
-    ├── Dockerfile              # 单镜像多阶段构建部署
-    └── coturn.conf.example     # 轻量 TURN 对称 NAT 穿透兜底模板
+│   └── shared/                 # @noir-holdem/shared：Zod 协议契约、7选5比牌器、多边池、最小加注与胜率引擎
+└── apps/
+    ├── server/                 # @noir-holdem/server：Fastify + WebSocket 权威状态机、零信任视图裁剪、SQLite WAL 零和账本
+    └── client/                 # @noir-holdem/client：Vite + React + Three.js (R3F) + GLSL 卷角着色器 + WebRTC HRTF 空间语音
+```
+
+---
+
+## 快速开始（Quick Start）
+
+> 环境要求：**Node.js >= 24.0.0**（内置原生 `node:sqlite` 支持，无需本地 C++ 编译工具链）与 **npm >= 10**。
+
+```bash
+# 1. 安装全工作区依赖
+npm install
+
+# 2. 全工作区 TypeScript 严格类型检查
+npm run typecheck
+
+# 3. 运行共享规则引擎单测 + 服务端权威牌局/防作弊/零和账本集成测试
+npm test
+
+# 4. 启动本地联调开发环境（服务端 Fastify :3001 + 客户端 Vite :5173 热更新代理）
+npm run dev
+
+# 5. 构建前端生产静态产物与后端编译产物
+npm run build
+```
+
+生产模式单进程启动（构建完成后由后端统一托管前端静态资源与 `/api`、`/ws`）：
+
+```bash
+npm --workspace @noir-holdem/server run start
+```
+
+通用容器化构建与启动（可选）：
+
+```bash
+docker compose up -d --build
 ```
 
 ## 研发里程碑（Phased Roadmap）

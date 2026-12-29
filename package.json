@@ -1,0 +1,20 @@
+{
+  "name": "noir-speakeasy-holdem",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "typecheck": "npm --workspace @noir-holdem/shared run typecheck && npm --workspace @noir-holdem/server run typecheck && npm --workspace @noir-holdem/client run typecheck",
+    "test": "npm --workspace @noir-holdem/shared test && npm --workspace @noir-holdem/server test",
+    "build": "npm --workspace @noir-holdem/shared run build && npm --workspace @noir-holdem/client run build && npm --workspace @noir-holdem/server run build",
+    "dev": "concurrently -k -n server,client -c yellow,cyan \"npm --workspace @noir-holdem/server run dev\" \"npm --workspace @noir-holdem/client run dev\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3"
+  }
+}
